@@ -39,19 +39,20 @@ public class TokenService {
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
-    // Generate a token whose subject is the user's email/username,
-    // valid for 7 days
-    public String generateToken(String email) {
+    // Generate a token whose subject is the user's identifier
+    // (username for Admin, email for Doctor/Patient), valid for 7 days
+    public String generateToken(String identifier) {
         return Jwts.builder()
-                .subject(email)
+                .subject(identifier)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + 1000L * 60 * 60 * 24 * 7))
                 .signWith(getSigningKey())
                 .compact();
     }
 
-    // Extract the subject (email/username) from a verified token
-    public String extractEmail(String token) {
+    // Extract the identifier (subject: email or username) from a token,
+    // verifying its signature first
+    public String extractIdentifier(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -60,21 +61,26 @@ public class TokenService {
         return claims.getSubject();
     }
 
+    // Compatibility alias: existing callers used the name extractEmail
+    public String extractEmail(String token) {
+        return extractIdentifier(token);
+    }
+
     // Validate that the token is genuine and belongs to an existing
     // user of the given role ("admin" by username, others by email).
     // Returns false if the user does not exist or the token is invalid.
     public boolean validateToken(String token, String user) {
         try {
-            String email = extractEmail(token);
+            String identifier = extractIdentifier(token);
             switch (user) {
                 case "admin":
-                    Admin admin = adminRepository.findByUsername(email);
+                    Admin admin = adminRepository.findByUsername(identifier);
                     return admin != null;
                 case "doctor":
-                    Doctor doctor = doctorRepository.findByEmail(email);
+                    Doctor doctor = doctorRepository.findByEmail(identifier);
                     return doctor != null;
                 case "patient":
-                    Patient patient = patientRepository.findByEmail(email);
+                    Patient patient = patientRepository.findByEmail(identifier);
                     return patient != null;
                 default:
                     return false;

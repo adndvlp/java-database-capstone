@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -43,7 +44,10 @@ public class Doctor {
     @Pattern(regexp = "^[0-9]{10}$")
     private String phone;
 
-    @ElementCollection
+    // EAGER: availableTimes is part of every doctor API response, so it
+    // must be loaded inside the transaction (LAZY caused 500s when
+    // Jackson serialized doctors after the session closed)
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<String> availableTimes;
 
     protected Doctor() {}
@@ -67,6 +71,11 @@ public class Doctor {
 
     public Long getId() {
         return this.id;
+    }
+
+    // Needed so Jackson can bind the id of an update (PUT) request body
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getName() {

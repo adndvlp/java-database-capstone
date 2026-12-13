@@ -16,8 +16,9 @@ public class DashboardController {
 
     @GetMapping("/adminDashboard/{token}")
     public String adminDashboard(@PathVariable String token) {
-        Map<String, Object> validationResult = service.validateToken(token, "admin");
-        if (validationResult.isEmpty()) {
+        // validateToken returns an empty body map when the token is valid
+        Map<String, String> validationResult = service.validateToken(token, "admin").getBody();
+        if (validationResult != null && validationResult.isEmpty()) {
             return "admin/adminDashboard";
         }
         return "redirect:/";
@@ -25,8 +26,8 @@ public class DashboardController {
 
     @GetMapping("/doctorDashboard/{token}")
     public String doctorDashboard(@PathVariable String token) {
-        Map<String, Object> validationResult = service.validateToken(token, "doctor");
-        if (validationResult.isEmpty()) {
+        Map<String, String> validationResult = service.validateToken(token, "doctor").getBody();
+        if (validationResult != null && validationResult.isEmpty()) {
             return "doctor/doctorDashboard";
         }
         return "redirect:/";

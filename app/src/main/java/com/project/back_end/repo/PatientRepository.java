@@ -10,6 +10,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     // Find a Patient by email (the subject of its JWT token)
     Patient findByEmail(String email);
 
-    // Remaining finder method to be implemented with the patient labs:
-    // - findByEmailOrPhone(String email, String phone)
+    // Find a Patient by email or phone number (used to validate that
+    // no other patient is already registered with the same email/phone)
+    Patient findByEmailOrPhone(String email, String phone);
 }

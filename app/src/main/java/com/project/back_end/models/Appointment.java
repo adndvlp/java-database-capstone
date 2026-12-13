@@ -65,6 +65,10 @@ public class Appointment {
         return this.id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Doctor getDoctor() {
         return this.doctor;
     }
