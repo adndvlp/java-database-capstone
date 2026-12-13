@@ -1,0 +1,11 @@
+# Build context exclusions: keep unnecessary files out of the image
+# (the multi-stage build copies only pom.xml and src/)
+target/
+.idea/
+*.iml
+.git/
+.gitignore
+*.log
+.DS_Store
+Dockerfile
+docker-compose.yml
