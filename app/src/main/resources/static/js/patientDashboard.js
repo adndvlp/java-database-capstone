@@ -30,17 +30,22 @@ document.addEventListener("DOMContentLoaded", () => {
 function loadDoctorCards() {
   getDoctors()
     .then(doctors => {
-      const contentDiv = document.getElementById("content");
-      contentDiv.innerHTML = "";
-
-      doctors.forEach(doctor => {
-        const card = createDoctorCard(doctor);
-        contentDiv.appendChild(card);
-      });
+      renderDoctorCards(doctors);
     })
     .catch(error => {
       console.error("Failed to load doctors:", error);
     });
+}
+
+// Render Utility: renders a list of doctors as cards in #content
+function renderDoctorCards(doctors) {
+  const contentDiv = document.getElementById("content");
+  contentDiv.innerHTML = "";
+
+  doctors.forEach(doctor => {
+    const card = createDoctorCard(doctor);
+    contentDiv.appendChild(card);
+  });
 }
 // Filter Input
 document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
@@ -67,10 +72,7 @@ function filterDoctorsOnChange() {
 
       if (doctors.length > 0) {
         console.log(doctors);
-        doctors.forEach(doctor => {
-          const card = createDoctorCard(doctor);
-          contentDiv.appendChild(card);
-        });
+        renderDoctorCards(doctors);
       } else {
         contentDiv.innerHTML = "<p>No doctors found with the given filters.</p>";
         console.log("Nothing");
@@ -120,8 +122,8 @@ window.loginPatient = async function () {
     if (response.ok) {
       const result = await response.json();
       console.log(result);
+      localStorage.setItem('token', result.token);
       selectRole('loggedPatient');
-      localStorage.setItem('token', result.token)
       window.location.href = '/pages/loggedPatientDashboard.html';
     } else {
       alert('❌ Invalid credentials!');

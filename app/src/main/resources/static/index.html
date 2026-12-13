@@ -23,8 +23,10 @@
 
             <main class="main-content">
                 <h2>Select Your Role</h2>
-                <button id="admin" type="button" onclick="selectRole('admin')">Admin</button>
-                <button id="doctor" type="button" onclick="selectRole('doctor')">Doctor</button>
+                <!-- Admin/Doctor open their login modal via js/services/index.js;
+                     selectRole() is called there after a successful login. -->
+                <button id="admin" type="button">Admin</button>
+                <button id="doctor" type="button">Doctor</button>
                 <button id="patient" type="button" onclick="selectRole('patient')">Patient</button>
             </main>
 
